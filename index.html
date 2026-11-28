@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Peter Lattimer: data scientist and automation engineer building data infrastructure for financial markets.">
+<title>Peter Lattimer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <img class="me" src="photo.jpg" alt="Peter Lattimer" width="88" height="88">
+    <div>
+      <h1>Peter Lattimer</h1>
+      <p class="role">Data Science and Automation Engineer at <a href="https://www.smartinsider.com/">Smart Insider</a></p>
+    </div>
+  </header>
+  <p class="links">
+    <a href="mailto:pblattimer@gmail.com">pblattimer@gmail.com</a>
+    <a href="https://github.com/plattimer16">GitHub</a>
+    <a href="https://www.linkedin.com/in/peterlattimer/">LinkedIn</a>
+    <a href="Lattimer_Peter_Resume.pdf">Résumé (PDF)</a>
+  </p>
+
+  <section id="about">
+    <p class="intro">I build AI systems that turn company filings into structured data: share buybacks, insider trades, director changes and major shareholder notices. I studied electrical engineering and computer science, and I'm most interested in financial markets and AI and ML research.</p>
+    <p>Outside of work and study, I love to ski, play tennis and padel, train jiu-jitsu, and play <a href="#chess">chess</a>.</p>
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+    <ol class="tl">
+      <li>
+        <div class="logo dark"><img class="word" src="timeline/smart-insider.png" alt="Smart Insider logo" loading="lazy"></div>
+        <div><h3>Data Science and Automation Engineer</h3><p class="org">Smart Insider · Sept 2025 to now</p>
+          <p>Build AI infrastructure to route filings across 20+ markets through triaging AI models by complexity at 99% accuracy. I also built a Snowflake MCP server so clients can query our data from their own LLM, and studied how well our insider-trading signals predict returns.</p></div>
+      </li>
+      <li>
+        <div class="logo"><img class="seal" src="timeline/santa-clara.png" alt="Santa Clara University seal" loading="lazy"></div>
+        <div><h3>B.S. in Electrical Engineering</h3><p class="org">Santa Clara University · June 2025</p>
+          <p>Worked in the Electromagnetics Lab. Activities and societies: IEEE, SCU Energy Club, SCU Jiu Jitsu Club, SCU Tennis Club.</p></div>
+      </li>
+      <li>
+        <div class="logo"><img class="wide" src="timeline/rf-lab.png" alt="Santa Clara University School of Engineering logo" loading="lazy"></div>
+        <div><h3>Undergraduate Research Assistant</h3><p class="org">Santa Clara RF Lab · Mar 2024 to June 2025</p>
+          <p>I integrated the receive and control chain for SCRAP, a 1.42 GHz telescope that detects the hydrogen line. I also designed the rotation system that tilts it 40° for 2D sky scans.</p></div>
+      </li>
+      <li>
+        <div class="logo dark"><img class="word" src="timeline/summit.png" alt="Summit Jiu-Jitsu logo" loading="lazy"></div>
+        <div><h3>Youth Instructor</h3><p class="org">Summit Jiu-Jitsu, Stamford · 2022 and 2023</p>
+          <p>I taught Brazilian Jiu-Jitsu to 20+ kids ages 4 to 13 and helped get them ready for local competitions.</p></div>
+      </li>
+      <li>
+        <div class="logo"><img class="wide" src="timeline/herald-nyc.png" alt="Herald Investment Management logo" loading="lazy"></div>
+        <div><h3>Investment Analyst Intern</h3><p class="org">Herald Investment Management, New York · Summer 2022</p>
+          <p>Researched small-cap tech companies, built comparable-company screens in Excel, and presented forecasts to senior management.</p></div>
+      </li>
+      <li>
+        <div class="logo"><img class="seal" src="timeline/boston-college.png" alt="Boston College seal" loading="lazy"></div>
+        <div><h3>Computer Science</h3><p class="org">Boston College · 2019 to 2021</p>
+          <p>Studied computer science before I transferred to Santa Clara for engineering.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="work">
+    <h2>What I've built at Smart Insider</h2>
+    <ul class="items">
+      <li><h3>Filing triage</h3>
+        <p>More than 2,000 company filings arrive every day. I designed the system that sorts them by complexity and sends each one to the AI model suited to it. It reaches 99% accuracy and makes 90% fewer errors than the manual process it replaced.</p></li>
+      <li><h3>Data through any LLM</h3>
+        <p>An MCP server and Snowflake Cortex Agent that let clients ask questions of our data from their own AI tools, without writing SQL. It cut response times for client questions by hours.</p></li>
+      <li><h3>Do insider signals work?</h3>
+        <p>A study of our insider-trading scores. Companies in the top fifth by buy score beat the index by 8% over the following year.</p></li>
+      <li><h3>Share buyback analytics</h3>
+        <p>Two pipelines for buyback programs. One measures returns against a benchmark, to test whether management buys back stock when it is cheap. The other compares each program to its 3-year average, so clients and our research team can spot companies speeding up their buybacks.</p></li>
+      <li><h3>Validation app</h3>
+        <p>Checks that run over every company dataset we publish, packaged as a desktop app the team runs before each client delivery. It catches 99% of export errors before they reach a client.</p></li>
+    </ul>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+
+    <div class="box" id="pricer">
+      <h3>Options pricer</h3>
+      <p>Part of my options toolkit: a Black-Scholes pricer with Greeks, a volatility surface viewer, and a few strategies backtested in Backtrader. The pricer runs right here, so drag the sliders.</p>
+      <div class="pr">
+        <div class="ctl">
+          <label>Stock price <output id="So"></output><input id="S" type="range" min="50" max="150" value="100"></label>
+          <label>Strike <output id="Ko"></output><input id="K" type="range" min="50" max="150" value="105"></label>
+          <label>Volatility <output id="Vo"></output><input id="V" type="range" min="5" max="100" value="25"></label>
+          <label>Days to expiry <output id="To"></output><input id="T" type="range" min="1" max="365" value="90"></label>
+        </div>
+        <div>
+          <svg viewBox="0 0 400 200" role="img" aria-label="Call value against stock price, with the payoff at expiry"><path class="pay"/><path class="curve"/><circle class="dot" r="6"/></svg>
+          <dl class="num">
+            <div><dt>Call</dt><dd id="call"></dd></div><div><dt>Put</dt><dd id="put"></dd></div>
+            <div><dt>Delta</dt><dd id="delta"></dd></div><div><dt>Gamma</dt><dd id="gamma"></dd></div>
+            <div><dt>Vega</dt><dd id="vega"></dd></div><div><dt>Theta / day</dt><dd id="theta"></dd></div>
+          </dl>
+          <p class="fine">Solid line: call value today. Dashed: payoff at expiry. European options, 4% rate, no dividends.</p>
+        </div>
+      </div>
+      <p><a href="https://github.com/plattimer16">See the code</a></p>
+    </div>
+
+    <div class="proj">
+      <img src="telescope.jpg" alt="The radio telescope dish on the roof of the SCDI building at Santa Clara, tilted up at dusk" width="1400" height="1046" loading="lazy">
+      <div>
+        <h3>Aiming a radio telescope</h3>
+        <p class="org">Santa Clara University, with Nick Alva</p>
+        <p>We built the positioning system for this dish on the roof of the SCDI building. A Python program reads the dish angle from a sensor and drives an Arduino-controlled motor until it reaches the target angle. Every move is logged for analysis in MATLAB.</p>
+        <p><a href="https://github.com/plattimer16/Santa-Clara-Radio-Astronomy-Project">See the project</a></p>
+      </div>
+    </div>
+
+    <div class="proj solo">
+      <h3>Rebuilding the S&amp;P 500 <span class="tag">In progress</span></h3>
+      <p>Twenty years of daily prices, adjusted for splits, dividends and delistings, to rebuild the index from scratch and see how much survivorship bias changes the result.</p>
+    </div>
+  </section>
+
+  <section id="chess">
+    <h2>Chess</h2>
+    <p>This is the Lichess puzzle of the day, loaded live, so it changes every day. Click a piece, then the square you want to move it to.</p>
+    <div class="chess">
+      <div class="board" role="group" aria-label="Chess board"></div>
+      <div class="side">
+        <p class="status" aria-live="polite">Loading today's puzzle…</p>
+        <div class="tags"></div>
+        <div class="btns"><button type="button" class="hintbtn">Hint</button><button type="button" class="reset">Start over</button></div>
+        <p><a class="open" href="https://lichess.org/training/daily">Open on Lichess</a></p>
+        <div class="cc" hidden>
+          <p class="cc-who">I play on Chess.com as <a class="cc-user" href="https://www.chess.com/"></a>.</p>
+          <p><a class="cc-play" href="https://www.chess.com/play/online">Challenge me to a game</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="books">
+    <h2>Books</h2>
+    <p>Some of my favorites. I read a bit of everything, and you can find all my reads and ratings on <a href="https://www.goodreads.com/">Goodreads</a>.</p>
+    <div class="shelf" id="shelf"></div>
+  </section>
+
+  <footer>
+    <a href="mailto:pblattimer@gmail.com">pblattimer@gmail.com</a>
+    <a href="https://github.com/plattimer16">GitHub</a>
+    <a href="https://www.linkedin.com/in/peterlattimer/">LinkedIn</a>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+<script src="pricer.js"></script>
+<script src="puzzle.js"></script>
+</body>
+</html>
