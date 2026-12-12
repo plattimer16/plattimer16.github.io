@@ -1,0 +1,36 @@
+# Once a day, ask NASA which asteroids pass close to Earth this week and save the answer as asteroids.json.
+# The NASA key lives in the repo's secrets (Settings → Secrets and variables → Actions → NASA_KEY), never in the site's code.
+name: Update asteroid data
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # every day at 06:17 UTC
+  workflow_dispatch: # also lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write # to commit asteroids.json
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch this week's close approaches from NASA
+        env:
+          NASA_KEY: ${{ secrets.NASA_KEY }}
+        run: |
+          curl -fsS "https://api.nasa.gov/neo/rest/v1/feed?api_key=$NASA_KEY" -o feed.json
+          # keep only what the page shows, closest first
+          jq '{updated: (now | todate), flybys: ([.near_earth_objects[][] | .close_approach_data[0] as $c | {
+                name, epoch: $c.epoch_date_close_approach,
+                km: ($c.miss_distance.kilometers | tonumber), lunar: ($c.miss_distance.lunar | tonumber),
+                kps: ($c.relative_velocity.kilometers_per_second | tonumber),
+                dmin: .estimated_diameter.meters.estimated_diameter_min, dmax: .estimated_diameter.meters.estimated_diameter_max
+              }] | sort_by(.km))}' feed.json > asteroids.json
+          rm feed.json
+      - name: Commit if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add asteroids.json
+          git diff --cached --quiet || (git commit -m "Update asteroid data" && git push)

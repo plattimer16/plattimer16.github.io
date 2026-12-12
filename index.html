@@ -3,33 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d16">
 <meta name="description" content="Peter Lattimer: data scientist and automation engineer building data infrastructure for financial markets.">
 <title>Peter Lattimer</title>
+<meta name="claude:search" content="A personal portfolio site for a data engineer, set in a dark space theme. A 3D solar system with the planets in their real positions zooms out to the Milky Way and nearby galaxies, with cosmic events to fly to. It also has a live options pricing simulation, a daily chess puzzle and a walkable 3D library of favorite books.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <link rel="stylesheet" href="styles.css">
+<!-- three.js for the 3D solar system and library, loaded from a CDN by solar.js and library.js -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
 <body>
+<canvas class="stars" aria-hidden="true"></canvas>
+<header class="hero">
+  <div class="space" aria-hidden="true"></div>
+  <div class="labels"></div>
+  <div class="wrap hello">
+    <h1 aria-label="Peter Lattimer">Peter Lattimer</h1>
+    <p class="role">Data Science and Automation Engineer at <a href="https://www.smartinsider.com/">Smart Insider</a></p>
+    <p class="links">
+      <a href="mailto:pblattimer@gmail.com">pblattimer@gmail.com</a>
+      <a href="https://github.com/plattimer16">GitHub</a>
+      <a href="https://www.linkedin.com/in/peterlattimer/">LinkedIn</a>
+      <a href="Lattimer_Peter_Resume.pdf">Résumé (PDF)</a>
+    </p>
+  </div>
+  <div class="sky-ui">
+    <p class="when"><b class="date"></b><span class="info">The planets where they really are today. Drag to look around. Distances are compressed, directions are real.</span></p>
+    <div class="sky-ctl">
+      <div class="zoom" role="group" aria-label="How far out to look">
+        <button type="button" data-level="0" aria-pressed="true">Solar system</button><button type="button" data-level="1" aria-pressed="false">Milky Way</button><button type="button" data-level="2" aria-pressed="false">Local Group</button><button type="button" data-level="3" aria-pressed="false">Nearby galaxies</button>
+      </div>
+      <div class="sky-btns"><button type="button" class="ff">Fast forward</button><button type="button" class="today">Today</button><button type="button" class="ev-toggle" aria-expanded="false" aria-controls="events">Events</button></div>
+    </div>
+  </div>
+  <div class="events" id="events" hidden>
+    <div class="ev-head"><b>Events in the cosmos</b><button type="button" class="ev-close" aria-label="Close events">×</button></div>
+    <ul class="ev-list"></ul>
+  </div>
+</header>
 <main class="wrap">
 
-  <header class="top">
-    <img class="me" src="photo.jpg" alt="Peter Lattimer" width="88" height="88">
-    <div>
-      <h1>Peter Lattimer</h1>
-      <p class="role">Data Science and Automation Engineer at <a href="https://www.smartinsider.com/">Smart Insider</a></p>
-    </div>
-  </header>
-  <p class="links">
-    <a href="mailto:pblattimer@gmail.com">pblattimer@gmail.com</a>
-    <a href="https://github.com/plattimer16">GitHub</a>
-    <a href="https://www.linkedin.com/in/peterlattimer/">LinkedIn</a>
-    <a href="Lattimer_Peter_Resume.pdf">Résumé (PDF)</a>
-  </p>
 
   <section id="about">
     <p class="intro">I build AI systems that turn company filings into structured data: share buybacks, insider trades, director changes and major shareholder notices. I studied electrical engineering and computer science, and I'm most interested in financial markets and AI and ML research.</p>
-    <p>Outside of work and study, I love to ski, play tennis and padel, train jiu-jitsu, and play <a href="#chess">chess</a>.</p>
+    <p>Outside of work and study, I love to ski, play tennis, padel and golf, train jiu-jitsu, and play <a href="#chess">chess</a>.</p>
   </section>
 
   <section id="experience">
@@ -88,25 +107,24 @@
     <h2>Projects</h2>
 
     <div class="box" id="pricer">
-      <h3>Options pricer</h3>
-      <p>Part of my options toolkit: a Black-Scholes pricer with Greeks, a volatility surface viewer, and a few strategies backtested in Backtrader. The pricer runs right here, so drag the sliders.</p>
+      <h3>Options pricer: 20,000 possible futures</h3>
+      <p>Part of my options toolkit, which also has a volatility surface viewer and strategies backtested in Backtrader. An option's fair price is the average of what it would pay across every future the stock could have. This simulates 20,000 of those futures live, prices the option from them, and checks the answer against the Black-Scholes formula.</p>
+      <div class="kind" role="group" aria-label="Option type"><button type="button" data-kind="call" aria-pressed="true">Call</button><button type="button" data-kind="put" aria-pressed="false">Put</button></div>
+      <p class="plain" aria-live="polite"></p>
       <div class="pr">
         <div class="ctl">
-          <label>Stock price <output id="So"></output><input id="S" type="range" min="50" max="150" value="100"></label>
+          <label>Stock price today <output id="So"></output><input id="S" type="range" min="50" max="150" value="100"></label>
           <label>Strike <output id="Ko"></output><input id="K" type="range" min="50" max="150" value="105"></label>
           <label>Volatility <output id="Vo"></output><input id="V" type="range" min="5" max="100" value="25"></label>
           <label>Days to expiry <output id="To"></output><input id="T" type="range" min="1" max="365" value="90"></label>
         </div>
-        <div>
-          <svg viewBox="0 0 400 200" role="img" aria-label="Call value against stock price, with the payoff at expiry"><path class="pay"/><path class="curve"/><circle class="dot" r="6"/></svg>
-          <dl class="num">
-            <div><dt>Call</dt><dd id="call"></dd></div><div><dt>Put</dt><dd id="put"></dd></div>
-            <div><dt>Delta</dt><dd id="delta"></dd></div><div><dt>Gamma</dt><dd id="gamma"></dd></div>
-            <div><dt>Vega</dt><dd id="vega"></dd></div><div><dt>Theta / day</dt><dd id="theta"></dd></div>
-          </dl>
-          <p class="fine">Solid line: call value today. Dashed: payoff at expiry. European options, 4% rate, no dividends.</p>
-        </div>
+        <figure class="mc">
+          <canvas role="img" aria-label="Simulated stock price paths from today to expiry, with the strike price marked. Paths that end in the money are gold."></canvas>
+          <figcaption class="mcnote"></figcaption>
+        </figure>
       </div>
+      <dl class="greeks"></dl>
+      <p class="fine">European options, 4% interest rate, no dividends. Prices follow geometric Brownian motion under the risk-neutral measure. Every redraw reuses the same random draws (common random numbers), so the paths bend smoothly as you drag instead of reshuffling.</p>
       <p><a href="https://github.com/plattimer16">See the code</a></p>
     </div>
 
@@ -133,6 +151,7 @@
       <div class="board" role="group" aria-label="Chess board"></div>
       <div class="side">
         <p class="status" aria-live="polite">Loading today's puzzle…</p>
+        <p class="moves"></p>
         <div class="tags"></div>
         <div class="btns"><button type="button" class="hintbtn">Hint</button><button type="button" class="reset">Start over</button></div>
         <p><a class="open" href="https://lichess.org/training/daily">Open on Lichess</a></p>
@@ -144,21 +163,32 @@
     </div>
   </section>
 
-  <section id="books">
-    <h2>Books</h2>
-    <p>Some of my favorites. I read a bit of everything, and you can find all my reads and ratings on <a href="https://www.goodreads.com/">Goodreads</a>.</p>
-    <div class="shelf" id="shelf"></div>
+  <section id="library">
+    <h2>Library</h2>
+    <p>Some of my favorites, in a library open to the stars. Drag to look around, click the floor to walk, and click a book to take it off its stand. All my reads and ratings are on <a href="https://www.goodreads.com/">Goodreads</a>.</p>
   </section>
+</main>
+<section class="lib" aria-label="3D library">
+  <div class="room" aria-hidden="true"></div>
+  <div class="card" hidden aria-live="polite"></div>
+  <div class="browse" role="group" aria-label="Books"></div>
+  <button type="button" class="entrance">Back to the entrance</button>
+</section>
+<div class="wrap">
 
   <footer>
     <a href="mailto:pblattimer@gmail.com">pblattimer@gmail.com</a>
     <a href="https://github.com/plattimer16">GitHub</a>
     <a href="https://www.linkedin.com/in/peterlattimer/">LinkedIn</a>
   </footer>
-</main>
+</div>
 
 <script src="script.js"></script>
 <script src="pricer.js"></script>
 <script src="puzzle.js"></script>
+<script src="orbits.js"></script>
+<script src="cosmos.js"></script>
+<script src="solar.js"></script>
+<script src="library.js"></script>
 </body>
 </html>

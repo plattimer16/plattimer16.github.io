@@ -1,6 +1,34 @@
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // visitor asked their system for less motion
+
+// ===== STARS =====
+// Drawn once onto a canvas fixed behind the page, redrawn when the window size changes.
+const sky = document.querySelector(".stars");
+function drawStars() {
+  const r = devicePixelRatio || 1, w = innerWidth, h = innerHeight, c = sky.getContext("2d");
+  sky.width = w * r; sky.height = h * r; c.scale(r, r);
+  for (let i = 0; i < (w * h) / 2600; i++) {
+    c.globalAlpha = 0.25 + Math.random() * 0.75;
+    c.fillStyle = Math.random() < 0.15 ? "#ffe2b0" : "#e8ecff";
+    c.beginPath(); c.arc(Math.random() * w, Math.random() * h, Math.random() < 0.9 ? 0.7 : 1.3, 0, 7); c.fill();
+  }
+}
+drawStars();
+addEventListener("resize", drawStars);
+
+// ===== HEADER: typewriter name =====
+const h1 = document.querySelector("h1"), myName = h1.textContent;
+if (!calm) {
+  let i = 0;
+  (function type() {
+    h1.innerHTML = myName.slice(0, i) + '<span class="cursor" aria-hidden="true"></span>';
+    if (i++ < myName.length) setTimeout(type, 70 + Math.random() * 50);
+    else setTimeout(() => (h1.textContent = myName), 2400); // cursor blinks a moment, then goes
+  })();
+}
+
 // ===== BOOKS =====
 // Add a book: title, author, ISBN (back cover or Amazon page), and an optional note. Covers load from Open Library.
-// reading: true gives it a "Reading now" tag and puts it first.
+// reading: true gives it a "Reading now" tag. library.js puts these on the shelves of the 3D library.
 const BOOKS = [
   { title: "Unbroken", author: "Laura Hillenbrand", isbn: "9781400064168", note: "", reading: true },
   { title: "The Way of Kings", author: "Brandon Sanderson", isbn: "978-0-7653-6527-9", note: "A story of courage and perseverance." },
@@ -8,33 +36,3 @@ const BOOKS = [
   { title: "The Book Thief", author: "Markus Zusak", isbn: "978-0375842207", note: "" },
   { title: "The Man Who Solved The Market", author: "Gregory Zuckerman", isbn: "9780241309728", note: "" },
 ];
-const COLORS = ["#2E4A62", "#6A3B33", "#3D5A45", "#5A4A6E", "#7A5A2E", "#3B4250"];
-const shelf = document.getElementById("shelf");
-BOOKS.sort((a, b) => !!b.reading - !!a.reading).forEach((b, i) => {
-  const el = document.createElement("div");
-  el.className = "book";
-  const cover = document.createElement("div");
-  cover.className = "cover";
-  const plain = document.createElement("div");
-  plain.className = "plain";
-  plain.style.background = COLORS[i % COLORS.length];
-  plain.innerHTML = "<b></b><span></span>";
-  plain.querySelector("b").textContent = b.title;
-  plain.querySelector("span").textContent = b.author;
-  cover.appendChild(plain);
-  if (b.isbn) {
-    const img = document.createElement("img");
-    img.alt = b.title + " cover";
-    img.loading = "lazy";
-    img.src = "https://covers.openlibrary.org/b/isbn/" + b.isbn + "-L.jpg?default=false";
-    img.onerror = () => img.remove();
-    cover.appendChild(img);
-  }
-  el.appendChild(cover);
-  if (b.reading) { const tag = document.createElement("div"); tag.className = "now"; tag.textContent = "Reading now"; el.appendChild(tag); }
-  for (const [cls, text] of [["t", b.title], ["a", b.author], ["n", b.note]]) {
-    if (!text) continue;
-    const d = document.createElement("div"); d.className = cls; d.textContent = text; el.appendChild(d);
-  }
-  shelf.appendChild(el);
-});

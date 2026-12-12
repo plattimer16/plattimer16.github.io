@@ -43,14 +43,17 @@ function applyMove(b, uci) {
 
 if (typeof document !== "undefined") {
   const root = document.getElementById("chess");
-  const boardEl = root.querySelector(".board"), say = (t) => { root.querySelector(".status").textContent = t; };
+  const boardEl = root.querySelector(".board"), status = root.querySelector(".status"), movesEl = root.querySelector(".moves");
+  const say = (t, tone = "") => { status.textContent = t; status.className = "status " + tone; };
   const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
   const NAME = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" };
-  let pz, b, solver, step, sel, hint, last, done;
+  const slow = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let pz, b, solver, step, sel, hint, last, done, flash, misses, busy, log;
 
   function start(puzzle) {
     pz = puzzle; ({ b, turn: solver } = parseFen(pz.fen));
-    step = 0; sel = hint = null; done = false; last = pz.lastMove || null;
+    step = misses = 0; sel = hint = flash = null; done = busy = false; last = pz.lastMove || null; log = [];
+    boardEl.classList.remove("won");
     const side = solver === "w" ? "White" : "Black";
     root.querySelector(".tags").replaceChildren(...(pz.themes || []).filter((t) => !/^(short|long|oneMove|veryLong|advantage|crushing|middlegame|endgame|opening)$/.test(t)).slice(0, 4).map((t) => {
       const s = document.createElement("span"); s.textContent = t.replace(/([A-Z])/g, " $1").toLowerCase(); return s;
@@ -68,7 +71,8 @@ if (typeof document !== "undefined") {
       btn.type = "button"; btn.dataset.sq = sq;
       btn.className = ((FILES.indexOf(f) + r) % 2 ? "lt" : "dk")
         + (sq === sel ? " sel" : "") + (sq === hint ? " hint" : "")
-        + (last && (sq === last.slice(0, 2) || sq === last.slice(2, 4)) ? " last" : "");
+        + (last && (sq === last.slice(0, 2) || sq === last.slice(2, 4)) ? " last" : "")
+        + (flash && flash.sq === sq ? " " + flash.tone : "");
       if (fi === 0) btn.dataset.rank = r;
       if (ri === 7) btn.dataset.file = f;
       if (p) {
@@ -80,32 +84,64 @@ if (typeof document !== "undefined") {
       btn.setAttribute("aria-label", sq + (p ? `, ${p === p.toUpperCase() ? "white" : "black"} ${NAME[p.toLowerCase()]}` : ""));
       return btn;
     })));
+    movesEl.textContent = log.join("   ");
   }
 
-  function play(uci) { applyMove(b, uci); last = uci; step++; }
+  // Slide the piece now on square `to` from square `from`, so moves glide instead of jumping. back: slide out and return (a wrong try).
+  function glide(from, to, back) {
+    if (slow) return Promise.resolve();
+    const a = boardEl.querySelector(`[data-sq="${from}"]`).getBoundingClientRect(), z = boardEl.querySelector(`[data-sq="${to}"]`).getBoundingClientRect();
+    const pc = boardEl.querySelector(`[data-sq="${back ? from : to}"] .pc`);
+    if (!pc) return Promise.resolve();
+    const d = `translate(${z.left - a.left}px, ${z.top - a.top}px)`;
+    const frames = back ? [{ transform: "none" }, { transform: d, offset: 0.45 }, { transform: d, offset: 0.6 }, { transform: "none" }]
+      : [{ transform: `translate(${a.left - z.left}px, ${a.top - z.top}px)` }, { transform: "none" }];
+    pc.style.zIndex = 2;
+    return pc.animate(frames, { duration: back ? 520 : 240, easing: "cubic-bezier(.2, .8, .3, 1)" }).finished;
+  }
 
-  boardEl.addEventListener("click", (e) => {
+  const words = (uci) => { const p = b[uci.slice(0, 2)], cap = b[uci.slice(2, 4)];
+    return `${GLYPH[p.toLowerCase()]} ${uci.slice(0, 2)}${cap ? "×" : "–"}${uci.slice(2, 4)}`; };
+
+  async function play(uci, mine) {
+    log.push(words(uci) + (mine ? " ✓" : ""));
+    applyMove(b, uci); last = uci; step++;
+    flash = mine ? { sq: uci.slice(2, 4), tone: "good" } : null;
+    draw();
+    await glide(uci.slice(0, 2), uci.slice(2, 4));
+  }
+
+  boardEl.addEventListener("click", async (e) => {
     const sq = e.target.closest("button")?.dataset.sq;
-    if (!sq || done) return;
+    if (!sq || done || busy) return;
     const p = b[sq], mine = p && (p === p.toUpperCase()) === (solver === "w");
-    if (mine) { sel = sel === sq ? null : sq; draw(); return; }
+    if (mine) { sel = sel === sq ? null : sq; flash = null; draw(); return; }
     if (!sel) return;
-    const tried = sel + sq; sel = null;
+    const tried = sel + sq; sel = null; busy = true;
     // shortcut: only the exact Lichess line is accepted, though Lichess also accepts any other mate on the final move
     if (tried === pz.solution[step].slice(0, 4)) {
-      play(pz.solution[step]); hint = null;
-      if (step >= pz.solution.length) { done = true; say("Solved. Nice work."); }
-      else {
-        say("Correct.");
-        setTimeout(() => { play(pz.solution[step]); draw(); say("Correct. Keep going."); }, 450);
+      hint = null;
+      const left = Math.ceil((pz.solution.length - step - 1) / 2);
+      await play(pz.solution[step], true);
+      if (step >= pz.solution.length) {
+        done = true; boardEl.classList.add("won");
+        say(misses ? `Solved, with ${misses} wrong ${misses === 1 ? "try" : "tries"} along the way.` : "Solved on the first try. Well played.", "win");
+      } else {
+        say(`Good move. ${left} more to find.`, "ok");
+        await new Promise((r) => setTimeout(r, 650));
+        await play(pz.solution[step], false);
+        say("Your opponent replied. Your move.", "ok");
       }
     } else {
-      say("Not the best move. Try again.");
-      boardEl.classList.remove("no"); void boardEl.offsetWidth; boardEl.classList.add("no");
+      misses++;
+      flash = { sq, tone: "bad" }; draw();
+      say("Not the best move. Try again.", "err");
+      await glide(tried.slice(0, 2), sq, true);
+      flash = null; draw();
     }
-    draw();
+    busy = false;
   });
-  root.querySelector(".hintbtn").addEventListener("click", () => { if (!done) { hint = pz.solution[step].slice(0, 2); sel = null; draw(); say("This piece moves next."); } });
+  root.querySelector(".hintbtn").addEventListener("click", () => { if (!done && !busy) { hint = pz.solution[step].slice(0, 2); sel = null; draw(); say("This piece moves next."); } });
   root.querySelector(".reset").addEventListener("click", () => start(pz));
 
   if (CHESS_COM_USER) {
